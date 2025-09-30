@@ -10,14 +10,16 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UserSignup } from './dto/user-signup.dto';
+import { UserEntity } from './entities/user.entity';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post('sign-up')
-  async signUp(@Body() body: any) {
-    return await this.usersService.signUp(body);
+  async signUp(@Body() userSignup: UserSignup): Promise<{ user: UserEntity }> {
+    return { user: await this.usersService.signUp(userSignup) };
   }
 
   @Post()

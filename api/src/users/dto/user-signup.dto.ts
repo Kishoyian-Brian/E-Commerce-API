@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, IsEmail, MinLength } from 'class-validator';
 
-export class UserSignup {
+export class UserSignupDto {
   @IsNotEmpty({ message: 'Name cannot be empty' })
   @IsString({ message: 'Name must be a string' })
   name: string;

@@ -1,10 +1,13 @@
-import { Injectable } from '@nestjs/common';
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
-import { UserSignup } from './dto/user-signup.dto';
+import { UserSignupDto } from './dto/user-signup.dto';
+import { hash } from 'bcrypt'; // Example hashing function
 
 @Injectable()
 export class UsersService {
@@ -13,8 +16,14 @@ export class UsersService {
     private usersRepository: Repository<UserEntity>,
   ) {}
 
-  async signUp(userSignup: UserSignup): Promise<UserEntity> {
-    const user = this.usersRepository.create(userSignup);
+  async signUp(userSignupDto: UserSignupDto): Promise<UserEntity> {
+    const userExists = await this.findByEmail(userSignupDto.email);
+    if (userExists) {
+      throw new BadRequestException('User with this email already exists');
+    }
+    userSignupDto.password = await hash(userSignupDto.password, 10); // Assume hash is a function that hashes the password
+    userSignupDto.email = userSignupDto.email.toLowerCase();
+    const user = this.usersRepository.create(userSignupDto);
     return await this.usersRepository.save(user);
   }
 
@@ -36,5 +45,9 @@ export class UsersService {
 
   remove(id: number) {
     return `This action removes a #${id} user`;
+  }
+
+  async findByEmail(email: string) {
+    return await this.usersRepository.findOne({ where: { email } });
   }
 }
